@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreUserRequest;
+use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class UserController extends Controller
@@ -32,15 +35,9 @@ class UserController extends Controller
         return Inertia::render('users/Create');
     }
 
-    public function store(Request $request)
+    public function store(StoreUserRequest $request)
     {
         // return response()->json($request->all());
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
-        ]);
-
         $user = new User();
         $user->name = $request->input('name');
         $user->email = $request->input('email');
@@ -71,15 +68,9 @@ class UserController extends Controller
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateUserRequest $request, $id)
     {
         $user = User::findOrFail($id);
-
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
-            'password' => 'nullable|string|min:8|confirmed',
-        ]);
 
         $user->name = $request->input('name');
         $user->email = $request->input('email');
@@ -102,7 +93,7 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
-        if ($user->id === auth()->id()) {
+        if ($user->id === Auth::id()) {
             Inertia::flash('toast', [
                 'type' => 'error',
                 'message' => 'No puedes eliminar tu propio usuario.',
